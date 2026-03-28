@@ -1,0 +1,5 @@
+{{range .Todos}}
+    {{template "partials/todo_item" (dict "Todo" . "Editing" false)}}
+{{else}}
+    <p class="text-sm text-gray-400 mt-4">No tasks yet.</p>
+{{end}}

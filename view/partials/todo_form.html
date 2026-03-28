@@ -1,0 +1,18 @@
+<form hx-post="/todos"
+      hx-target="#todo-list"
+      hx-swap="innerHTML"
+      hx-on::after-request="this.reset()"
+      class="flex gap-2">
+
+    <input type="text"
+           name="title"
+           placeholder="Add a task..."
+           required
+           autocomplete="off"
+           class="flex-1 border border-black px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black placeholder:text-gray-400" />
+
+    <button type="submit"
+            class="border border-black px-4 py-2 text-sm font-medium hover:bg-black hover:text-white transition-colors">
+        Add
+    </button>
+</form>

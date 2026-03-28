@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>todos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body class="bg-white text-black min-h-screen font-mono">
+    <div class="max-w-xl mx-auto px-4 py-16">
+        <h1 class="text-2xl font-bold mb-8 tracking-tight">todos</h1>
+
+        {{template "partials/todo_form" .}}
+
+        <div id="todo-list" class="mt-6">
+            {{template "partials/todo_list" .}}
+        </div>
+    </div>
+</body>
+</html>

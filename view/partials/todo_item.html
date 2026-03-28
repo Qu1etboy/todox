@@ -1,0 +1,65 @@
+<div id="todo-{{.Todo.ID}}"
+     class="flex items-center gap-3 py-3 border-b border-gray-100 group">
+
+    {{if .Editing}}
+
+    <form hx-put="/todos/{{.Todo.ID}}"
+          hx-target="#todo-{{.Todo.ID}}"
+          hx-swap="outerHTML"
+          class="flex items-center gap-2 flex-1">
+
+        <input type="text"
+               name="title"
+               value="{{.Todo.Title}}"
+               autofocus
+               class="flex-1 border-b border-black px-1 py-0.5 text-sm focus:outline-none" />
+
+        {{if .Todo.Done}}
+        <input type="hidden" name="done" value="on" />
+        {{end}}
+
+        <button type="submit"
+                class="text-xs border border-black px-2 py-1 hover:bg-black hover:text-white transition-colors">
+            Save
+        </button>
+
+        <button type="button"
+                hx-get="/todos/{{.Todo.ID}}"
+                hx-target="#todo-{{.Todo.ID}}"
+                hx-swap="outerHTML"
+                class="text-xs text-gray-400 hover:text-black transition-colors">
+            Cancel
+        </button>
+    </form>
+
+    {{else}}
+
+    <button hx-patch="/todos/{{.Todo.ID}}/toggle"
+            hx-target="#todo-{{.Todo.ID}}"
+            hx-swap="outerHTML"
+            class="w-4 h-4 border border-black flex-shrink-0 cursor-pointer transition-colors {{if .Todo.Done}}bg-black{{else}}hover:bg-gray-200{{end}}">
+    </button>
+
+    <span class="flex-1 text-sm {{if .Todo.Done}}line-through text-gray-400{{end}}">
+        {{.Todo.Title}}
+    </span>
+
+    <div class="flex gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+        <button hx-get="/todos/{{.Todo.ID}}/edit"
+                hx-target="#todo-{{.Todo.ID}}"
+                hx-swap="outerHTML"
+                class="text-xs text-gray-400 hover:text-black transition-colors">
+            edit
+        </button>
+
+        <button hx-delete="/todos/{{.Todo.ID}}"
+                hx-target="#todo-{{.Todo.ID}}"
+                hx-swap="outerHTML"
+                hx-confirm="Delete this task?"
+                class="text-xs text-gray-400 hover:text-red-500 transition-colors">
+            delete
+        </button>
+    </div>
+
+    {{end}}
+</div>
