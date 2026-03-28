@@ -16,12 +16,12 @@ var ErrEmptyTitle = errors.New("title cannot be empty")
 var ErrNotFound = repository.ErrNotFound
 
 type TodoService interface {
-	GetAll() []model.Todo
-	GetByID(id int) (model.Todo, error)
-	Create(title string) (model.Todo, error)
-	Update(id int, title string, done bool) (model.Todo, error)
-	ToggleDone(id int) (model.Todo, error)
-	Delete(id int) error
+	GetAll(ctx context.Context) ([]model.Todo, error)
+	GetByID(ctx context.Context, id int) (model.Todo, error)
+	Create(ctx context.Context, title string) (model.Todo, error)
+	Update(ctx context.Context, id int, title string, done bool) (model.Todo, error)
+	ToggleDone(ctx context.Context, id int) (model.Todo, error)
+	Delete(ctx context.Context, id int) error
 }
 
 type todoService struct {
@@ -32,16 +32,15 @@ func NewTodoService(repo repository.TodoRepository) TodoService {
 	return &todoService{repo: repo}
 }
 
-func (s *todoService) GetAll() []model.Todo {
-	todos, _ := s.repo.FindAll(context.Background())
-	return todos
+func (s *todoService) GetAll(ctx context.Context) ([]model.Todo, error) {
+	return s.repo.FindAll(ctx)
 }
 
-func (s *todoService) GetByID(id int) (model.Todo, error) {
-	return s.repo.FindByID(context.Background(), id)
+func (s *todoService) GetByID(ctx context.Context, id int) (model.Todo, error) {
+	return s.repo.FindByID(ctx, id)
 }
 
-func (s *todoService) Create(title string) (model.Todo, error) {
+func (s *todoService) Create(ctx context.Context, title string) (model.Todo, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		return model.Todo{}, ErrEmptyTitle
@@ -53,34 +52,34 @@ func (s *todoService) Create(title string) (model.Todo, error) {
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	return s.repo.Create(context.Background(), todo)
+	return s.repo.Create(ctx, todo)
 }
 
-func (s *todoService) Update(id int, title string, done bool) (model.Todo, error) {
+func (s *todoService) Update(ctx context.Context, id int, title string, done bool) (model.Todo, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		return model.Todo{}, ErrEmptyTitle
 	}
-	todo, err := s.repo.FindByID(context.Background(), id)
+	todo, err := s.repo.FindByID(ctx, id)
 	if err != nil {
 		return model.Todo{}, err
 	}
 	todo.Title = title
 	todo.Done = done
 	todo.UpdatedAt = time.Now()
-	return s.repo.Update(context.Background(), todo)
+	return s.repo.Update(ctx, todo)
 }
 
-func (s *todoService) ToggleDone(id int) (model.Todo, error) {
-	todo, err := s.repo.FindByID(context.Background(), id)
+func (s *todoService) ToggleDone(ctx context.Context, id int) (model.Todo, error) {
+	todo, err := s.repo.FindByID(ctx, id)
 	if err != nil {
 		return model.Todo{}, err
 	}
 	todo.Done = !todo.Done
 	todo.UpdatedAt = time.Now()
-	return s.repo.Update(context.Background(), todo)
+	return s.repo.Update(ctx, todo)
 }
 
-func (s *todoService) Delete(id int) error {
-	return s.repo.Delete(context.Background(), id)
+func (s *todoService) Delete(ctx context.Context, id int) error {
+	return s.repo.Delete(ctx, id)
 }
