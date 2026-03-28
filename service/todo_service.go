@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"time"
@@ -9,10 +10,10 @@ import (
 	"github.com/fastwork/htmx-todo/repository"
 )
 
-var (
-	ErrNotFound   = errors.New("todo not found")
-	ErrEmptyTitle = errors.New("title cannot be empty")
-)
+var ErrEmptyTitle = errors.New("title cannot be empty")
+
+// ErrNotFound is re-exported so callers don't need to import the repository package.
+var ErrNotFound = repository.ErrNotFound
 
 type TodoService interface {
 	GetAll() []model.Todo
@@ -32,15 +33,12 @@ func NewTodoService(repo repository.TodoRepository) TodoService {
 }
 
 func (s *todoService) GetAll() []model.Todo {
-	return s.repo.FindAll()
+	todos, _ := s.repo.FindAll(context.Background())
+	return todos
 }
 
 func (s *todoService) GetByID(id int) (model.Todo, error) {
-	todo, ok := s.repo.FindByID(id)
-	if !ok {
-		return model.Todo{}, ErrNotFound
-	}
-	return todo, nil
+	return s.repo.FindByID(context.Background(), id)
 }
 
 func (s *todoService) Create(title string) (model.Todo, error) {
@@ -55,7 +53,7 @@ func (s *todoService) Create(title string) (model.Todo, error) {
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	return s.repo.Create(todo), nil
+	return s.repo.Create(context.Background(), todo)
 }
 
 func (s *todoService) Update(id int, title string, done bool) (model.Todo, error) {
@@ -63,32 +61,26 @@ func (s *todoService) Update(id int, title string, done bool) (model.Todo, error
 	if title == "" {
 		return model.Todo{}, ErrEmptyTitle
 	}
-	todo, ok := s.repo.FindByID(id)
-	if !ok {
-		return model.Todo{}, ErrNotFound
+	todo, err := s.repo.FindByID(context.Background(), id)
+	if err != nil {
+		return model.Todo{}, err
 	}
 	todo.Title = title
 	todo.Done = done
 	todo.UpdatedAt = time.Now()
-	updated, _ := s.repo.Update(todo)
-	return updated, nil
+	return s.repo.Update(context.Background(), todo)
 }
 
 func (s *todoService) ToggleDone(id int) (model.Todo, error) {
-	todo, ok := s.repo.FindByID(id)
-	if !ok {
-		return model.Todo{}, ErrNotFound
+	todo, err := s.repo.FindByID(context.Background(), id)
+	if err != nil {
+		return model.Todo{}, err
 	}
 	todo.Done = !todo.Done
 	todo.UpdatedAt = time.Now()
-	updated, _ := s.repo.Update(todo)
-	return updated, nil
+	return s.repo.Update(context.Background(), todo)
 }
 
 func (s *todoService) Delete(id int) error {
-	if _, ok := s.repo.FindByID(id); !ok {
-		return ErrNotFound
-	}
-	s.repo.Delete(id)
-	return nil
+	return s.repo.Delete(context.Background(), id)
 }
